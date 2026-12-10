@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b4f8a">
+<title>Mi Jubilación</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="estilo.css">
+<style>html,body{margin:0;background:#fff}</style>
+</head>
+<body>
+<main class="mama" id="mama" aria-live="polite"><div class="mensaje">Cargando…</div></main>
+
+<script src="comun.js"></script>
+<script>
+(async function () {
+  "use strict";
+  const caja = document.getElementById("mama");
+  const GUARDADO = "mj-clave", ULTIMO = "mj-ultimo";
+
+  // La clave llega una sola vez en el link (#k=...) y queda guardada en el celular.
+  let clave = MJ.claveDelLink();
+  if (clave) {
+    localStorage.setItem(GUARDADO, clave);
+    history.replaceState(null, "", location.pathname + location.search);
+  } else {
+    clave = localStorage.getItem(GUARDADO);
+  }
+
+  const mensaje = (t, error) => { caja.innerHTML = `<div class="mensaje${error ? " error" : ""}">${t}</div>`; };
+
+  // Modo de prueba: index.html?demo muestra datos de ejemplo sin internet ni clave.
+  const demo = new URLSearchParams(location.search).has("demo");
+
+  if (!clave && !demo) {
+    mensaje("Falta abrir el link que te pasó Mauro.<br><br>Pedíselo y tocalo una vez desde este celular.", true);
+    return;
+  }
+
+  async function bajar(ruta) {
+    // El ?t= evita que GitHub Pages sirva una copia vieja (la guarda hasta 10 minutos).
+    const r = await fetch(ruta + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    return r.text();
+  }
+
+  let meses = [], datos = {}, sinRed = false;
+
+  async function leerMes(m) {
+    if (datos[m]) return datos[m];
+    const txt = await bajar(`datos/${m}.json`);
+    datos[m] = await MJ.descifrar(txt, clave);
+    if (m === meses[meses.length - 1]) localStorage.setItem(ULTIMO, JSON.stringify({ m, txt }));
+    return datos[m];
+  }
+
+  if (demo) {
+    meses = ["2026-12"];
+    datos["2026-12"] = { mes: "2026-12", tomado: "2026-12-03",
+      bpn: { jubilacion: 458000, aguinaldo: 0, disponible: 471300 },
+      naranjax: { tarjeta: 100000, vence: "2026-12-10", cuenta: 250000, otro_ingreso: 0, pagada: false,
+        detalle: [{ concepto: "Luz", importe: 38500 }, { concepto: "Gas", importe: 21300 }, { concepto: "Prepaga", importe: 40200 }] } };
+  } else {
+    try {
+      meses = JSON.parse(await bajar("datos/indice.json")).meses || [];
+      meses.sort();
+    } catch (e) {
+      if (e.message === "404") { mensaje("Todavía no hay números cargados.<br><br>Mauro los va a cargar pronto."); return; }
+      // Sin internet: mostrar lo último que se vio.
+      const u = JSON.parse(localStorage.getItem(ULTIMO) || "null");
+      if (!u) { mensaje("No hay internet y todavía no hay números guardados en el celular.<br><br>Probá de nuevo más tarde.", true); return; }
+      try { datos[u.m] = await MJ.descifrar(u.txt, clave); } catch (e2) { mensaje("No se pudieron abrir los números.<br><br>Avisale a Mauro.", true); return; }
+      meses = [u.m]; sinRed = true;
+    }
+  }
+
+  if (!meses.length) { mensaje("Todavía no hay números cargados.<br><br>Mauro los va a cargar pronto."); return; }
+
+  let i = meses.length - 1;
+
+  async function mostrar() {
+    const m = meses[i];
+    let d;
+    try { d = await leerMes(m); }
+    catch (e) { mensaje("No se pudieron abrir los números.<br><br>Avisale a Mauro.", true); return; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    caja.innerHTML = (sinRed ? `<div class="sin-red">Sin internet: estos son los últimos números que viste.</div>` : "")
+      + MJ.htmlMama(d, { pasado: i < meses.length - 1, anterior: i > 0, siguiente: i < meses.length - 1 });
+    window.scrollTo(0, 0);
+  }
+
+  caja.addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-voz")) {
+      if (!MJ.hablar(MJ.textoVoz(datos[meses[i]]))) alert("Este celular no puede leer en voz alta.");
+      return;
+    }
+    const ir = b.getAttribute("data-ir");
+    if (ir === "anterior" && i > 0) i--;
+    else if (ir === "siguiente" && i < meses.length - 1) i++;
+    else if (ir === "hoy") i = meses.length - 1;
+    else return;
+    mostrar();
+  });
+
+  await mostrar();
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

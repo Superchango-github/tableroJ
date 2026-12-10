@@ -1,0 +1,49 @@
+/* Mi Jubilación — pantalla de mamá (también se usa en la vista previa del panel). */
+:root {
+  --tinta: #1a1a1a; --suave: #4a4a4a; --linea: #cfcfcf;
+  --verde: #0b6b3a; --verde-claro: #e6f4ec;
+  --rojo: #a3201d; --rojo-claro: #fbeaea;
+  --ambar: #7a4f00; --ambar-claro: #fff4d6;
+  --azul: #0b4f8a; --azul-claro: #e7f0f9;
+  --bpn: #1d5c9e;
+  --naranja: #b34700; --naranja-claro: #fff1e6;
+}
+
+.mama { background: #fff; color: var(--tinta); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px; line-height: 1.35; max-width: 560px; margin: 0 auto; padding-bottom: 8px; }
+.mama * { box-sizing: border-box; }
+.mama .m-top { padding: 22px 22px 4px; text-align: center; }
+.mama .m-top .app { font-size: 20px; color: var(--suave); margin: 0; }
+.mama .m-top .mes { font-size: 34px; font-weight: 800; margin: 2px 0 0; }
+.mama .aviso { margin: 10px 18px 0; padding: 12px 14px; border-radius: 14px; font-size: 19px; border: 2px solid var(--azul); background: var(--azul-claro); color: #06345c; }
+.mama .aviso button { margin-top: 10px; width: 100%; font: inherit; font-weight: 700; padding: 12px; border-radius: 12px; border: 2px solid var(--azul); background: #fff; color: var(--azul); cursor: pointer; }
+.mama .btn-voz { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 18px; width: calc(100% - 36px); min-height: 72px; font: inherit; font-size: 26px; font-weight: 800; color: #fff; background: var(--azul); border: 0; border-radius: 18px; cursor: pointer; }
+.mama .btn-voz svg { width: 34px; height: 34px; fill: #fff; }
+.mama .tarjeta { margin: 14px 18px; border-radius: 20px; border: 3px solid; overflow: hidden; }
+.mama .tarjeta.bpn { border-color: var(--bpn); }
+.mama .tarjeta.nx { border-color: var(--naranja); }
+.mama .tarjeta .cab { padding: 10px 16px; font-size: 22px; font-weight: 800; color: #fff; }
+.mama .bpn .cab { background: var(--bpn); }
+.mama .nx .cab { background: var(--naranja); }
+.mama .tarjeta .cuerpo { padding: 12px 16px 14px; }
+.mama .dato { margin: 6px 0 12px; }
+.mama .dato .t { font-size: 20px; color: var(--suave); margin: 0; }
+.mama .dato .n { font-size: 40px; font-weight: 800; margin: 0; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.mama .dato.chico .n { font-size: 30px; }
+.mama .n.azul { color: var(--bpn); }
+.mama .n.naranja { color: var(--naranja); }
+.mama .estado { margin: 6px 0 10px; padding: 12px 14px; border-radius: 14px; font-size: 21px; font-weight: 700; border: 2px solid; }
+.mama .estado.ok { background: var(--verde-claro); border-color: var(--verde); color: #064526; }
+.mama .estado.falta { background: var(--ambar-claro); border-color: var(--ambar); color: #4d3200; }
+.mama .estado .grande { display: block; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mama details.detalle { margin-top: 10px; font-size: 19px; }
+.mama details.detalle summary { cursor: pointer; color: var(--naranja); font-weight: 700; padding: 8px 0; min-height: 44px; }
+.mama .fila { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; border-bottom: 1px solid #e6e6e6; gap: 10px; }
+.mama .fila .v { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mama .pie { margin: 14px 18px 10px; font-size: 18px; color: var(--suave); text-align: center; }
+.mama .nav-mes { display: flex; gap: 10px; margin: 8px 18px 24px; }
+.mama .nav-mes button { flex: 1; min-height: 60px; font: inherit; font-size: 20px; font-weight: 700; border-radius: 14px; border: 2px solid var(--suave); background: #fff; color: var(--tinta); cursor: pointer; }
+.mama .nav-mes button:disabled { opacity: .35; cursor: default; }
+.mama .mensaje { margin: 40px 22px; padding: 20px; border-radius: 18px; border: 2px solid var(--azul); background: var(--azul-claro); color: #06345c; font-size: 22px; text-align: center; }
+.mama .mensaje.error { border-color: var(--rojo); background: var(--rojo-claro); color: #5c1210; }
+.mama .sin-red { margin: 10px 18px 0; padding: 10px 14px; border-radius: 14px; font-size: 18px; border: 2px solid var(--ambar); background: var(--ambar-claro); color: #4d3200; }

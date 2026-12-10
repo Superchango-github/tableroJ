@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Mi Jubilación - carga</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eeece8;color:#1a1a1a;font-size:15px}
+  .top{background:#fff;border-bottom:1px solid #ddd;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:19px}
+  .top .est{font-size:13px;color:#555}
+  .escena{max-width:1150px;margin:0 auto;padding:18px 20px 40px;display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .panel{flex:1 1 520px;max-width:600px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .panel .cuerpo{padding:16px 20px}
+  fieldset{border:0;margin:0 0 18px;padding:0}
+  legend{font-weight:700;font-size:15px;margin-bottom:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  label{display:block;font-size:13px;color:#444;margin-bottom:3px}
+  input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid #8a8a8a;border-radius:6px;background:#fff}
+  input.num{text-align:right;font-variant-numeric:tabular-nums}
+  label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:#222}
+  input[type=checkbox]{width:auto}
+  .item{display:grid;grid-template-columns:1fr 140px 30px;gap:8px;align-items:center;margin-bottom:6px}
+  .item .x{border:0;background:none;font-size:18px;color:#a3201d;cursor:pointer}
+  .link{font:inherit;color:#0b4f8a;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
+  .segunda{border:1px dashed #aaa;border-radius:8px;padding:10px 12px}
+  .calc{background:#f5f5f3;border-radius:8px;padding:12px 14px;margin-bottom:6px}
+  .calc .fila{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e3e3e0}
+  .calc .fila:last-child{border:0;font-weight:700}
+  .acciones{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #ddd;flex-wrap:wrap}
+  button.b{font:inherit;padding:9px 16px;border-radius:6px;cursor:pointer}
+  .sec{background:#fff;border:1px solid #777}
+  .pri{background:#0b4f8a;color:#fff;border:1px solid #0b4f8a;font-weight:600}
+  .pri:disabled{opacity:.5;cursor:default}
+  .nota{font-size:12.5px;color:#666;margin:6px 0 0;line-height:1.4}
+  .nota.mal{color:#a3201d}
+  .msg{margin:0 20px 14px;padding:10px 12px;border-radius:8px;font-size:14px;display:none}
+  .msg.ok{display:block;background:#e6f4ec;border:1px solid #0b6b3a;color:#064526}
+  .msg.err{display:block;background:#fbeaea;border:1px solid #a3201d;color:#5c1210}
+  .msg.info{display:block;background:#e7f0f9;border:1px solid #0b4f8a;color:#06345c}
+  .prev{flex:0 0 400px}
+  .prev .rotulo{font-size:13px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+  .tel{width:400px;height:800px;background:#111;border-radius:42px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .tel .pantalla{width:100%;height:100%;background:#fff;border-radius:30px;overflow-y:auto}
+  .conf{max-width:640px;margin:24px auto;background:#fff;border-radius:12px;padding:20px 24px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .conf h2{margin:0 0 6px;font-size:18px}
+  .conf p{line-height:1.45}
+  .conf .fila-clave{display:flex;gap:8px}
+  .conf .fila-clave input{font-family:ui-monospace,monospace;font-size:13px}
+  code{background:#f1f1f1;padding:1px 4px;border-radius:4px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Mi Jubilación · carga del mes</h1>
+  <div>
+    <span class="est" id="estado">—</span>
+    <button class="link" id="ir-conf" type="button">Configuración</button>
+  </div>
+</div>
+
+<!-- ================= Configuración (una sola vez por navegador) ================= -->
+<section class="conf" id="conf" hidden>
+  <h2>Configuración</h2>
+  <p class="nota">Todo esto queda guardado sólo en este navegador. No se publica en ningún lado.</p>
+
+  <fieldset>
+    <legend>Repositorio de GitHub</legend>
+    <div class="grid2">
+      <div><label for="c-owner">Usuario de GitHub</label><input id="c-owner" autocomplete="off" spellcheck="false"></div>
+      <div><label for="c-repo">Nombre del repositorio</label><input id="c-repo" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div style="margin-top:10px"><label for="c-token">Token de GitHub (fine-grained, sólo ese repositorio, permiso Contents: Read and write)</label>
+      <input id="c-token" type="password" autocomplete="off" spellcheck="false"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Clave de los datos</legend>
+    <p class="nota">Con esta clave se cifran los números. Va dentro del link de mamá y de la familia.
+      <strong>Guardala también en otro lado</strong> (gestor de contraseñas o un papel): si se pierde, los meses publicados no se pueden volver a abrir.</p>
+    <div class="fila-clave" style="margin-top:8px">
+      <input id="c-clave" autocomplete="off" spellcheck="false">
+      <button class="b sec" type="button" id="c-nueva">Generar</button>
+    </div>
+  </fieldset>
+
+  <div class="acciones" style="padding:14px 0 0">
+    <button class="b sec" type="button" id="c-probar">Probar conexión</button>
+    <button class="b pri" type="button" id="c-guardar">Guardar</button>
+  </div>
+  <div class="msg" id="c-msg" style="margin:12px 0 0"></div>
+</section>
+
+<!-- ================= Carga del mes ================= -->
+<div class="escena" id="carga" hidden>
+  <div class="panel">
+    <div class="cuerpo">
+      <fieldset>
+        <legend>Mes</legend>
+        <div class="grid2">
+          <div><label for="f-mes">Mes que se muestra</label><select id="f-mes"></select></div>
+          <div><label for="f-fecha">Datos tomados el</label><input id="f-fecha" type="date"></div>
+        </div>
+        <p class="nota" id="nota-mes">La jubilación que cobra el último día hábil de un mes es la plata del mes siguiente: lo del 30 de noviembre se carga como «Diciembre».</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Banco BPN</legend>
+        <div class="grid2">
+          <div><label for="f-jub">Le depositaron de jubilación</label><input id="f-jub" class="num" inputmode="numeric"></div>
+          <div><label for="f-agu">Aguinaldo <span style="color:#888">(si vino)</span></label><input id="f-agu" class="num" inputmode="numeric"></div>
+          <div><label for="f-bpn">Disponible para sacar</label><input id="f-bpn" class="num" inputmode="numeric"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Naranja X</legend>
+        <div class="grid2">
+          <div><label for="f-tc">Total de la tarjeta</label><input id="f-tc" class="num" inputmode="numeric"></div>
+          <div><label for="f-vto">Vence el</label><input id="f-vto" type="date"></div>
+          <div><label for="f-nx">Tiene en la cuenta</label><input id="f-nx" class="num" inputmode="numeric"></div>
+          <div><label for="f-otro">Otro ingreso <span style="color:#888">(ej. alquiler)</span></label><input id="f-otro" class="num" inputmode="numeric"></div>
+        </div>
+        <p class="nota">El otro ingreso es informativo: si ya entró, está dentro de «Tiene en la cuenta».</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Qué se paga con la tarjeta <span style="font-weight:400;color:#666">(opcional)</span></legend>
+        <div id="items"></div>
+        <button class="link" id="add" type="button">+ Agregar</button>
+        <p class="nota" id="nota-items"></p>
+      </fieldset>
+
+      <fieldset class="segunda">
+        <legend>Después del 10 <span style="font-weight:400;color:#666">(carga opcional)</span></legend>
+        <label class="chk"><input type="checkbox" id="f-pag"> La tarjeta ya está pagada</label>
+        <p class="nota">Elegí el mismo mes, actualizá «Datos tomados el», los saldos, y tildá esto. A mamá le desaparece el aviso de depositar.</p>
+      </fieldset>
+
+      <div class="calc" id="calc"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="acciones">
+      <button class="b sec" type="button" id="b-link">Copiar link de mamá y la familia</button>
+      <button class="b sec" type="button" id="b-respaldo">Bajar respaldo</button>
+      <button class="b pri" type="button" id="b-pub">Publicar</button>
+    </div>
+  </div>
+
+  <div class="prev">
+    <div class="rotulo">Así lo va a ver mamá</div>
+    <div class="tel"><div class="pantalla"><div class="mama" id="vista"></div></div></div>
+  </div>
+</div>
+
+<script src="comun.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CONF = "mj-admin-conf";
+const num = s => Number(String(s ?? "").replace(/\$/g, "").replace(/\s/g, "").replace(/\./g, "").replace(",", ".")) || 0;
+const miles = n => n ? Math.round(n).toLocaleString("es-AR") : "";
+const hoyIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+let conf = JSON.parse(localStorage.getItem(CONF) || "null");
+let items = [];
+let publicados = [];   // meses que ya están en el repo
+let sucio = false;
+
+// ---------------- GitHub ----------------
+const api = (ruta, op = {}) => fetch(`https://api.github.com/repos/${conf.owner}/${conf.repo}/contents/${ruta}`, {
+  ...op,
+  headers: { "Authorization": `Bearer ${conf.token}`, "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28", ...(op.headers || {}) },
+});
+const utf8b64 = s => { let b = ""; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b); };
+const b64utf8 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function leerArchivo(ruta) {
+  const r = await api(ruta + "?ref=main");
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`GitHub respondió ${r.status} al leer ${ruta}`);
+  const j = await r.json();
+  return { sha: j.sha, texto: b64utf8(j.content) };
+}
+async function escribirArchivo(ruta, texto, mensaje) {
+  const prev = await leerArchivo(ruta);
+  const r = await api(ruta, { method: "PUT", body: JSON.stringify({
+    message: mensaje, content: utf8b64(texto), branch: "main", ...(prev ? { sha: prev.sha } : {}) }) });
+  if (!r.ok) throw new Error(`GitHub respondió ${r.status} al guardar ${ruta}`);
+}
+
+// ---------------- Mensajes ----------------
+function aviso(t, tipo, donde = "msg") { const m = $(donde); m.className = "msg " + tipo; m.innerHTML = t; }
+function limpiarAviso(donde = "msg") { $(donde).className = "msg"; }
+function setEstado(t) { $("estado").textContent = t; }
+
+// ---------------- Configuración ----------------
+function abrirConf() {
+  $("carga").hidden = true; $("conf").hidden = false;
+  $("c-owner").value = conf?.owner || ""; $("c-repo").value = conf?.repo || "";
+  $("c-token").value = conf?.token || ""; $("c-clave").value = conf?.clave || "";
+  setEstado("Configuración");
+}
+function leerConf() {
+  return { owner: $("c-owner").value.trim(), repo: $("c-repo").value.trim(),
+    token: $("c-token").value.trim(), clave: $("c-clave").value.trim() };
+}
+$("ir-conf").onclick = abrirConf;
+$("c-nueva").onclick = () => {
+  if ($("c-clave").value && !confirm("Ya hay una clave. Si la cambiás, los meses ya publicados no se van a poder abrir y hay que pasarle a mamá el link nuevo. ¿Generar otra igual?")) return;
+  $("c-clave").value = MJ.nuevaClave();
+};
+$("c-probar").onclick = async () => {
+  const c = leerConf();
+  if (!c.owner || !c.repo || !c.token) { aviso("Completá usuario, repositorio y token.", "err", "c-msg"); return; }
+  const viejo = conf; conf = c;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}`, { headers: { "Authorization": `Bearer ${c.token}` } });
+    if (!r.ok) throw new Error(r.status === 404 ? "No encuentro el repositorio (o el token no tiene acceso)." : `GitHub respondió ${r.status}.`);
+    const j = await r.json();
+    if (!j.permissions?.push) throw new Error("El token puede leer pero no escribir. Revisá el permiso Contents: Read and write.");
+    aviso("Conexión correcta: el token puede escribir en el repositorio.", "ok", "c-msg");
+  } catch (e) { aviso(MJ.esc(e.message), "err", "c-msg"); }
+  conf = viejo;
+};
+$("c-guardar").onclick = async () => {
+  const c = leerConf();
+  if (!c.owner || !c.repo || !c.token || !c.clave) { aviso("Faltan datos: completá todo y generá la clave.", "err", "c-msg"); return; }
+  try { await MJ.cifrar({ prueba: 1 }, c.clave); } catch (e) { aviso("La clave no es válida. Generá una nueva.", "err", "c-msg"); return; }
+  conf = c; localStorage.setItem(CONF, JSON.stringify(c));
+  limpiarAviso("c-msg");
+  await abrirCarga();
+};
+
+// ---------------- Carga ----------------
+function opcionesMes() {
+  const sel = $("f-mes"); sel.innerHTML = "";
+  const hoy = new Date();
+  // Desde 12 meses atrás hasta 2 adelante. Por defecto: el mes siguiente si ya pasó el día 25.
+  for (let k = -12; k <= 2; k++) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() + k, 1);
+    const clave = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const o = document.createElement("option");
+    o.value = clave; o.textContent = MJ.nombreMes(clave) + (publicados.includes(clave) ? "  · publicado" : "");
+    sel.appendChild(o);
+  }
+  const def = new Date(hoy.getFullYear(), hoy.getMonth() + (hoy.getDate() >= 25 ? 1 : 0), 1);
+  sel.value = `${def.getFullYear()}-${String(def.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function vencimientoDefecto(clave) { return clave + "-10"; }
+
+function llenar(d) {
+  $("f-fecha").value = d.tomado || hoyIso();
+  $("f-jub").value = miles(d.bpn?.jubilacion); $("f-agu").value = miles(d.bpn?.aguinaldo);
+  $("f-bpn").value = miles(d.bpn?.disponible);
+  $("f-tc").value = miles(d.naranjax?.tarjeta); $("f-vto").value = d.naranjax?.vence || vencimientoDefecto($("f-mes").value);
+  $("f-nx").value = miles(d.naranjax?.cuenta); $("f-otro").value = miles(d.naranjax?.otro_ingreso);
+  $("f-pag").checked = !!d.naranjax?.pagada;
+  items = (d.naranjax?.detalle || []).map(g => ({ n: g.concepto, v: g.importe }));
+  pintaItems();
+}
+
+function leer() {
+  return { mes: $("f-mes").value, tomado: $("f-fecha").value,
+    bpn: { jubilacion: num($("f-jub").value), aguinaldo: num($("f-agu").value), disponible: num($("f-bpn").value) },
+    naranjax: { tarjeta: num($("f-tc").value), vence: $("f-vto").value, cuenta: num($("f-nx").value),
+      otro_ingreso: num($("f-otro").value), pagada: $("f-pag").checked,
+      detalle: items.filter(g => g.v > 0).map(g => ({ concepto: g.n.trim(), importe: g.v })) },
+    actualizado: new Date().toISOString() };
+}
+
+function pintaItems() {
+  const c = $("items"); c.innerHTML = "";
+  items.forEach((g, i) => {
+    const d = document.createElement("div"); d.className = "item";
+    d.innerHTML = `<input aria-label="Concepto" placeholder="Ej.: Luz"><input aria-label="Importe" class="num" inputmode="numeric"><button class="x" type="button" title="Quitar" aria-label="Quitar">✕</button>`;
+    const [a, b] = d.querySelectorAll("input");
+    a.value = g.n; b.value = miles(g.v);
+    a.oninput = () => { g.n = a.value; cambio(); };
+    b.oninput = () => { g.v = num(b.value); cambio(); };
+    d.querySelector(".x").onclick = () => { items.splice(i, 1); pintaItems(); cambio(); };
+    c.appendChild(d);
+  });
+}
+$("add").onclick = () => { items.push({ n: "", v: 0 }); pintaItems(); cambio(); };
+
+function problemas(d) {
+  const p = [];
+  if (!d.tomado) p.push("Falta la fecha en que tomaste los datos.");
+  if (!d.naranjax.vence) p.push("Falta el vencimiento de la tarjeta.");
+  if (!d.bpn.jubilacion) p.push("Falta la jubilación.");
+  return p;
+}
+
+function vista() {
+  const d = leer();
+  $("vista").innerHTML = MJ.htmlMama(d, { pasado: false, anterior: false, siguiente: false });
+  const { falta, queda } = MJ.calcular(d);
+  const suma = d.naranjax.detalle.reduce((s, g) => s + g.importe, 0);
+  $("nota-items").className = "nota" + (suma && suma !== d.naranjax.tarjeta ? " mal" : "");
+  $("nota-items").textContent = !suma ? "Si lo dejás vacío, a mamá no le aparece el detalle."
+    : suma === d.naranjax.tarjeta ? "El detalle suma igual que el total de la tarjeta."
+    : `El detalle suma ${MJ.fmt(suma)} y el total es ${MJ.fmt(d.naranjax.tarjeta)}: diferencia de ${MJ.fmt(d.naranjax.tarjeta - suma)}.`;
+  $("calc").innerHTML = d.naranjax.pagada
+    ? `<div class="fila"><span>Tarjeta</span><span>pagada ✓</span></div><div class="fila"><span>Le queda en Naranja X</span><span>${MJ.fmt(queda)}</span></div>`
+    : `<div class="fila"><span>Tarjeta a pagar</span><span>${MJ.fmt(d.naranjax.tarjeta)}</span></div>
+       <div class="fila"><span>Tiene en Naranja X</span><span>− ${MJ.fmt(d.naranjax.cuenta)}</span></div>
+       <div class="fila"><span>${falta > 0 ? "Le falta depositar" : "Le queda después de pagar"}</span><span style="color:${falta > 0 ? "#7a4f00" : "#0b6b3a"}">${MJ.fmt(falta > 0 ? falta : queda)}</span></div>`;
+}
+
+function cambio() { sucio = true; setEstado("Cambios sin publicar"); limpiarAviso(); vista(); }
+document.querySelectorAll("#carga input:not(#items input), #carga select").forEach(el => {
+  if (el.id === "f-mes") return;
+  el.addEventListener("input", cambio); el.addEventListener("change", cambio);
+});
+// Al tipear montos, mostrarlos con puntos de miles cuando se sale del campo.
+document.querySelectorAll("#carga input.num").forEach(el => el.addEventListener("blur", () => { el.value = miles(num(el.value)); }));
+
+async function cargarMes() {
+  const m = $("f-mes").value;
+  limpiarAviso();
+  if (publicados.includes(m)) {
+    try {
+      const a = await leerArchivo(`datos/${m}.json`);
+      llenar(await MJ.descifrar(a.texto, conf.clave));
+      sucio = false; setEstado(`${MJ.nombreMes(m)}: publicado`);
+      aviso(`Se cargó lo que ya está publicado de ${MJ.nombreMes(m)}. Si cambiás algo, volvé a publicar.`, "info");
+    } catch (e) {
+      llenar({}); aviso(`No pude abrir ${MJ.nombreMes(m)}: ${MJ.esc(e.message)}. ¿La clave es la misma con la que se publicó?`, "err");
+    }
+  } else {
+    // Mes nuevo: arranca con los conceptos de la tarjeta del último mes publicado, sin montos de saldo.
+    let base = {};
+    const ult = publicados.filter(x => x < m).pop();
+    if (ult) {
+      try {
+        const prev = await MJ.descifrar((await leerArchivo(`datos/${ult}.json`)).texto, conf.clave);
+        base = { bpn: { jubilacion: prev.bpn.jubilacion }, naranjax: { detalle: prev.naranjax.detalle.map(g => ({ concepto: g.concepto, importe: 0 })) } };
+      } catch (e) { /* si no se puede, arranca vacío */ }
+    }
+    llenar(base);
+    if (!base.naranjax) items = [{ n: "Luz", v: 0 }, { n: "Gas", v: 0 }, { n: "Internet", v: 0 }, { n: "Teléfono", v: 0 }], pintaItems();
+    sucio = false; setEstado(`${MJ.nombreMes(m)}: nuevo`);
+  }
+  vista();
+}
+$("f-mes").addEventListener("change", async () => {
+  if (sucio && !confirm("Hay cambios sin publicar. ¿Cambiar de mes igual?")) return;
+  await cargarMes();
+});
+
+$("b-pub").onclick = async () => {
+  const d = leer();
+  const p = problemas(d);
+  if (p.length) { aviso(p.join("<br>"), "err"); return; }
+  const btn = $("b-pub"); btn.disabled = true; setEstado("Publicando…");
+  try {
+    await escribirArchivo(`datos/${d.mes}.json`, await MJ.cifrar(d, conf.clave), `Mes ${d.mes}`);
+    if (!publicados.includes(d.mes)) {
+      const nuevos = [...publicados, d.mes].sort();
+      await escribirArchivo("datos/indice.json", JSON.stringify({ meses: nuevos }, null, 2) + "\n", `Índice: agrega ${d.mes}`);
+      publicados = nuevos;
+      const sel = $("f-mes").value; opcionesMes(); $("f-mes").value = sel;
+    }
+    sucio = false; setEstado(`${MJ.nombreMes(d.mes)}: publicado`);
+    aviso(`Publicado. A mamá le aparece en uno o dos minutos (GitHub tarda en actualizar).`, "ok");
+  } catch (e) {
+    setEstado("No se publicó");
+    aviso(`No se pudo publicar: ${MJ.esc(e.message)}.<br>Revisá el token en Configuración.`, "err");
+  }
+  btn.disabled = false;
+};
+
+$("b-link").onclick = async () => {
+  const link = `https://${conf.owner.toLowerCase()}.github.io/${conf.repo}/#k=${conf.clave}`;
+  try { await navigator.clipboard.writeText(link); aviso("Link copiado. Pasalo sólo a quien corresponda: con ese link se ven los números.", "ok"); }
+  catch (e) { prompt("Copiá el link:", link); }
+};
+
+$("b-respaldo").onclick = async () => {
+  setEstado("Armando respaldo…");
+  const todo = {};
+  try {
+    for (const m of publicados) todo[m] = await MJ.descifrar((await leerArchivo(`datos/${m}.json`)).texto, conf.clave);
+  } catch (e) { aviso("No pude leer algún mes para el respaldo: " + MJ.esc(e.message), "err"); }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(todo, null, 2)], { type: "application/json" }));
+  a.download = `mi-jubilacion-respaldo-${hoyIso()}.json`; a.click();
+  setEstado(sucio ? "Cambios sin publicar" : "Respaldo bajado");
+};
+
+window.addEventListener("beforeunload", e => { if (sucio) { e.preventDefault(); e.returnValue = ""; } });
+
+async function abrirCarga() {
+  $("conf").hidden = true; $("carga").hidden = false;
+  setEstado("Leyendo lo publicado…");
+  try {
+    const idx = await leerArchivo("datos/indice.json");
+    publicados = idx ? (JSON.parse(idx.texto).meses || []).sort() : [];
+  } catch (e) {
+    publicados = [];
+    aviso(`No pude leer el repositorio: ${MJ.esc(e.message)}. Revisá la configuración.`, "err");
+  }
+  opcionesMes();
+  await cargarMes();
+}
+
+if (conf && conf.owner && conf.token && conf.clave) abrirCarga(); else abrirConf();
+</script>
+</body>
+</html>
