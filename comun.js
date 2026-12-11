@@ -82,7 +82,7 @@
     t += d.bpn.aguinaldo > 0 ? `, y ${dice(d.bpn.aguinaldo)} de aguinaldo. ` : `. `;
     t += `Para sacar del cajero tenés ${dice(d.bpn.disponible)}. `;
     if (nx.pagada) {
-      t += `La tarjeta Naranja de este mes ya está pagada. `;
+      t += `La tarjeta Naranja de este mes fue de ${dice(nx.tarjeta)}, y ya está pagada. `;
       if (queda > 0) t += `En Naranja te quedan ${dice(queda)} disponibles. `;
     } else {
       t += `La tarjeta Naranja es de ${dice(nx.tarjeta)} y se paga el ${diaVto(nx.vence)}. `;
